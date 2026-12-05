@@ -1,110 +1,54 @@
 # Beyond Keystroke Metrics
 
-**A 3D Motion Capture Framework for Smartphone Typing Kinematics**
+Code for *Beyond Keystroke Metrics: Measuring Tool-Mediated Motor Rhythms From Smartphone Micro-Oscillations Using 3D Motion Capture* (Abbasgholi Savojbolaghi, Hoegn, Conte, Straulino, Craighero, & Sartori).
 
-This repository contains the analysis code and materials for a methods paper introducing a smartphone motion-tracking pipeline for studying typing kinematics. Instead of treating a phone only as a keystroke logger, the pipeline uses the device's own inertial sensors to capture the micro-oscillations produced while typing.
+The paper presents a pipeline that extracts continuous kinematic descriptors of the smartphone itself during typing. Two retroreflective markers on the phone's corners are tracked with an optical motion-capture system (BTS SMART-D); from their 3D trajectories the pipeline derives a motion signal and a tilt signal and extracts dominant frequency, RMS amplitude and robust peak-to-peak range from each (six descriptors). The contribution is the pipeline; the pilot study (N = 36, Digital Natives vs. Digital Immigrants) is a proof-of-concept illustration.
 
-The contribution here is the **pipeline**, not a substantive finding about any particular population. The included pilot study (N = 36, Digital Natives vs. Digital Immigrants) is a proof-of-concept illustration of what the framework can and cannot detect.
-
----
-
-## What the pipeline extracts
-
-Six kinematic descriptors are derived from smartphone micro-oscillations during typing:
-
-| Signal | Descriptors |
-| --- | --- |
-| Motion | dominant frequency, RMS amplitude, peak-to-peak range |
-| Tilt | dominant frequency, RMS amplitude, peak-to-peak range |
-
----
-
-## Validation logic
-
-The central validation argument is a dissociation between empirical and synthetic data:
-
-| Level | Empirical | Synthetic |
-| --- | --- | --- |
-| Between-person (N = 36) | null | null |
-| Within-person (N = 464 trials) | LOSO RF ≈ 55–56%, κ ≈ 0.12–0.13, significant | ≈ 51–52%, κ ≈ 0.03–0.04, non-significant |
-
-The synthetic null is **engineered, not approximated**: kinematic ground-truth values are drawn from a single shared distribution with no reference to group assignment, and labels are attached by random permutation. This is a single-instance demonstration of appropriate null behaviour, not a repeated-sampling Type I error estimate.
-
----
+Processed data and supplementary materials (S1 code, S2 figures, S3 tables): OSF, https://doi.org/10.17605/OSF.IO/9D4R5
 
 ## Repository structure
 
 ```
 .
-├── BM_BLMM_v2_0.R                      # Bayesian linear mixed models (single-predictor)
-├── withinSubject_analyses_empirical.R  # PCA / LDA / LOSO random forest — empirical data
-├── withinSubject_analyses_synth.R      # Same analyses on synthetic data (validation)
-├── data/                               # Aggregated and trial-level CSVs
-└── archive/                            # Superseded scripts, kept for provenance
-    ├── BM_BLMM_v1_2.R
-    ├── cfa_script_v2_0.R
-    └── manifold_test.R
+├── MATLAB/                                   # Motion-capture processing pipeline
+│   ├── 1 - final_working_data_exteraction_linear.m   # Signal construction, QC, filtering, feature extraction (linear interpolation; used in the paper)
+│   ├── 1b - working_data_exteraction_MAKIMA.m        # Same, makima interpolation (sensitivity check)
+│   ├── 1c - working_data_exteraction_pchip.m         # Same, pchip interpolation (sensitivity check)
+│   ├── 2 - analyze_gap_stats.m                       # Missing-data statistics per window and per file
+│   └── 3 - aggregated.m                              # Adds range, CV and motion/tilt ratio descriptors to the participant-level summary
+├── BM_BLMM_v3_0.R                            # Bayesian linear mixed models (brms)
+├── withinSubject_analyses_empirical_v3_1.R   # PCA, LDA and LOSO Random Forest, empirical data
+├── withinSubject_analyses_synth_v3_1.R       # Same analyses on the synthetic negative-control data
+├── batch_check.R                             # Acquisition-batch (70 vs 100 Hz) robustness check
+├── archive/                                  # Superseded v3.0 scripts, kept for provenance
+├── CHANGELOG.md
+└── LICENSE
 ```
 
-Scripts at the repository root are the current (v3.0) analysis set used in the manuscript. Everything under `archive/` is retained for transparency only and should not be re-run.
+## MATLAB pipeline
 
----
+Reading the proprietary `.tdf` files requires the BTS Bioengineering toolbox (`tdfReadData3D`), which cannot be redistributed. Everything after file parsing (signal construction, quality control, interpolation, filtering, Welch spectral estimation and feature extraction) is implemented in the scripts. Raw `.tdf` recordings are not public (Ethics Protocol 141-a, University of Padua).
 
-## Data files
+## R analyses
 
-Between- and within-person analyses use **different files** and must be loaded separately:
+| Script | Input files (from OSF `data/`) |
+|---|---|
+| `BM_BLMM_v3_0.R` | `final_extracted_data.csv` |
+| `withinSubject_analyses_empirical_v3_1.R` | `dfa_aggregated_extended.csv`, `final_extracted_data.csv` |
+| `withinSubject_analyses_synth_v3_1.R` | `synth_aggregated.csv`, `synth_trial_level.csv` |
+| `batch_check.R` | `final_extracted_data.csv` |
 
-- `synth_aggregated.csv` — participant-level; the `file` column is an index 1–36.
-- `synth_trial_level.csv` — trial-level; the `file` column holds trial strings and `participant_id` is numeric 1–36.
+Copy the CSV files into the repository folder, set it as the R working directory, and run the scripts in any order. Figures are written to `figures/`. All Random Forest analyses are seeded.
 
-Two conventions worth knowing before touching the code:
+Required packages: `brms`, `lme4`, `psych`, `DescTools`, `MASS`, `caret`, `randomForest`, `dplyr`, `tidyr`, `ggplot2`, `MVN` (>= 6.0), `biotools`, `patchwork`. `brms` needs a working Stan toolchain. The Bayesian models take several hours; the other scripts take minutes.
 
-- Participant ID is stored as `file`; platform is stored as `environment`.
-- Empirical trial-level data is already z-scored — do not re-standardise it.
-
----
-
-## Requirements
-
-**R** (primary analysis language)
-
-```r
-install.packages(c("brms", "loo", "ggplot2", "randomForest", "caret", "dplyr", "tidyr"))
-```
-
-`brms` requires a working Stan toolchain (RStan or cmdstanr).
-
-**MATLAB** is used upstream for signal processing and synthetic data generation; that pipeline is documented separately.
-
----
-
-## Reproducing the analyses
-
-Run the scripts from the repository root, in any order — they are independent:
-
-```r
-source("BM_BLMM_v2_0.R")
-source("withinSubject_analyses_empirical.R")
-source("withinSubject_analyses_synth.R")
-```
-
-Random forest seeds are set inside the scripts, so LOSO results are reproducible. Figures are written to the output directory defined at the top of each script.
-
----
-
-## Status
-
-Manuscript in preparation for submission. Some materials (OSF archive link, supplementary tables) will be added here on submission.
+Notes: participant ID is stored as `file` and typing condition as `environment` (G = Google Search, W = WhatsApp). Trial-level data are in raw units.
 
 ## Authors
 
-- **Aaron** — R-based statistical analyses
-- **Alireza** — MATLAB pipeline, synthetic data generation, recovery metrics, signal synthesis method
-
-## Citation
-
-A citation entry will be added once the preprint is posted.
+- Alireza Abbasgholi Savojbolaghi: MATLAB pipeline, synthetic data generation, recovery metrics
+- Aaron Hoegn: R statistical analyses
 
 ## License
 
-MIT — see `LICENSE`.
+GNU General Public License v3.0. See `LICENSE`.
