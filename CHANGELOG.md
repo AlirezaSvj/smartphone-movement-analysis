@@ -9,3 +9,5 @@
   - Added `batch_check.R` (acquisition-batch robustness check for the frequency models).
 - v3.0 versions of the two `withinSubject` scripts moved to `archive/`.
 - README rewritten.
+- LDA figure labels corrected: the red line is the midpoint between group centroids (not the prior-weighted decision boundary), and the confidence plot is labelled as in-sample.
+- Added `participant_level_check.R`: participant-level test and participant-clustered bootstrap CI for the within-person classifier.

@@ -239,7 +239,7 @@ p_lda_sep <- ggplot(df_lda, aes(x = LD1, fill = Observed)) +
   geom_vline(xintercept = boundary, color = "firebrick",
              linetype = "solid", linewidth = 1) +
   labs(title    = "LDA Separation — Group (DN vs DI) (empirical)",
-       subtitle = "Dashed = group centroids | Red = decision boundary",
+       subtitle = "Dashed = group centroids | Red = midpoint between centroids",
        x = "LD1 discriminant score", y = "Density") +
   theme_paper
 
@@ -254,7 +254,7 @@ p_lda_conf <- ggplot(df_lda, aes(x = LD1, y = Confidence, color = Correct)) +
                      labels = c("TRUE" = "Correct", "FALSE" = "Incorrect"),
                      name   = "Prediction") +
   labs(title    = "Classification Confidence — Group (empirical)",
-       subtitle = "Points = individual cases | Color = correct vs incorrect",
+       subtitle = "In-sample predictions | Color = correct vs incorrect | Red = midpoint between centroids",
        x = "LD1 discriminant score",
        y = "Model confidence (posterior probability)") +
   theme_paper
