@@ -20,6 +20,7 @@ Processed data and supplementary materials (S1 code, S2 figures, S3 tables): OSF
 ├── withinSubject_analyses_empirical_v3_1.R   # PCA, LDA and LOSO Random Forest, empirical data
 ├── withinSubject_analyses_synth_v3_1.R       # Same analyses on the synthetic negative-control data
 ├── batch_check.R                             # Acquisition-batch (70 vs 100 Hz) robustness check
+├── participant_level_check.R                # Participant-level test of the within-person classifier
 ├── archive/                                  # Superseded v3.0 scripts, kept for provenance
 ├── CHANGELOG.md
 └── LICENSE
@@ -37,6 +38,7 @@ Reading the proprietary `.tdf` files requires the BTS Bioengineering toolbox (`t
 | `withinSubject_analyses_empirical_v3_1.R` | `dfa_aggregated_extended.csv`, `final_extracted_data.csv` |
 | `withinSubject_analyses_synth_v3_1.R` | `synth_aggregated.csv`, `synth_trial_level.csv` |
 | `batch_check.R` | `final_extracted_data.csv` |
+| `participant_level_check.R` | `final_extracted_data.csv` |
 
 Copy the CSV files into the repository folder, set it as the R working directory, and run the scripts in any order. Figures are written to `figures/`. All Random Forest analyses are seeded.
 
